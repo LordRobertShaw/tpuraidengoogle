@@ -110,6 +110,9 @@ class WeightSynchronizerBase : public tpu_raiden::RaidenManagerBase {
 
   absl::StatusOr<raiden::PjRtCopyFuture> H2d();
   absl::StatusOr<raiden::PjRtCopyFuture> D2h();
+  absl::Status UpdateWeights(
+      const std::vector<std::vector<raiden::RaidenBufferHandle>>&
+          layer_buffers);
 
  protected:
   std::unique_ptr<WeightSynchronizerListener> listener_;

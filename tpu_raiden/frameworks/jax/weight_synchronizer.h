@@ -59,6 +59,7 @@ class WeightSynchronizer {
                      int parallelism = 1, bool unsafe_skip_buffer_lock = false,
                      std::optional<int> listener_port = std::nullopt,
                      std::optional<std::string> bind_ip = std::nullopt);
+  absl::Status UpdateWeights(nanobind::list jax_arrays);
 #endif
 
   ~WeightSynchronizer();
@@ -81,6 +82,7 @@ class WeightSynchronizer {
                      std::optional<int> listener_port,
                      std::optional<std::string> bind_ip);
   std::optional<nanobind::list> jax_arrays_;
+  bool unsafe_skip_buffer_lock_ = false;
 #endif
   std::unique_ptr<weight_sync::WeightSynchronizerBase> impl_;
 };
