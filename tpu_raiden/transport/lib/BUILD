@@ -16,12 +16,52 @@
 # It is only visible to the BlockTransport package.
 
 load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+load("//third_party/flatbuffers:flatbuffers.bzl", "cc_flatbuffers_library", "flatbuffers_library")
 
 package(default_visibility = ["//visibility:public"])
+
+flatbuffers_library(
+    name = "chunk_fbs",
+    srcs = ["chunk.fbs"],
+)
+
+cc_flatbuffers_library(
+    name = "chunk_cc_fbs",
+    deps = [":chunk_fbs"],
+)
 
 cc_library(
     name = "chunk",
     hdrs = ["chunk.h"],
+)
+
+cc_library(
+    name = "chunk_serializer",
+    srcs = ["chunk_serializer.cc"],
+    hdrs = ["chunk_serializer.h"],
+    deps = [
+        ":chunk",
+        ":chunk_cc_fbs",
+        "@com_google_absl//absl/log:check",
+        "@com_google_absl//absl/status",
+        "@com_google_absl//absl/status:statusor",
+        "@com_google_absl//absl/strings",
+        "@com_google_absl//absl/strings:string_view",
+    ],
+)
+
+cc_test(
+    name = "chunk_serializer_test",
+    srcs = ["chunk_serializer_test.cc"],
+    deps = [
+        ":chunk",
+        ":chunk_serializer",
+        "@com_google_absl//absl/status",
+        "@com_google_absl//absl/status:status_matchers",
+        "@com_google_absl//absl/strings:string_view",
+        "@com_google_googletest//:gtest",
+        "@com_google_googletest//:gtest_main",
+    ],
 )
 
 cc_library(

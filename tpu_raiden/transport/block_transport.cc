@@ -464,6 +464,7 @@ absl::Status BlockTransport::HandleIncomingPull(
       .local_id = 0,
       .count_or_size = header.count_or_size,
   };
+  // TODO(swasthi): Serialize header using ChunkHeaderSerializer::Serialize.
   RETURN_IF_ERROR(WriteExact(client_fd, &resp_header, sizeof(resp_header)));
 
   size_t local_blocks = header.count_or_size / block_delegate_->shard_factor();
@@ -823,6 +824,7 @@ void BlockTransport::H2hWriteWorker(int stream_idx, absl::string_view peer,
       .count_or_size = static_cast<uint32_t>(block_count),
       .uuid = uuid,
   };
+  // TODO(swasthi): Serialize header using ChunkHeaderSerializer::Serialize.
   absl::Status s = WriteExact(fd, &header, sizeof(header));
   if (!s.ok()) {
     statuses[stream_idx] = s;
@@ -1015,12 +1017,15 @@ void BlockTransport::H2hReadWorker(
         .count_or_size = static_cast<uint32_t>(chunk.remote_count),
         .uuid = uuid,
     };
+    // TODO(swasthi): Serialize header using ChunkHeaderSerializer::Serialize.
     absl::Status s = WriteExact(fd, &header, sizeof(header));
     if (!s.ok()) {
       statuses[stream_idx] = s;
       return;
     }
 
+    // TODO(swasthi): Deserialize header using
+    // ChunkHeaderSerializer::Deserialize.
     lib::ChunkHeader resp_header = {};
     s = ReadExact(fd, &resp_header, sizeof(resp_header));
     if (!s.ok()) {

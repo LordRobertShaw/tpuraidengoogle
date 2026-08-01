@@ -36,6 +36,8 @@ struct alignas(8) ChunkHeader {
   uint32_t local_id;       // Local block ID or target shard index
   uint32_t count_or_size;  // Number of blocks or continuous payload bytes
   uint64_t uuid;           // Globally unique transaction routing ID
+
+  bool operator==(const ChunkHeader&) const = default;
 };
 
 struct ChunkMetadata {
@@ -43,6 +45,8 @@ struct ChunkMetadata {
   uint32_t dst_shard_idx;
   uint32_t dst_offset_bytes;
   uint32_t size_bytes;
+
+  bool operator==(const ChunkMetadata&) const = default;
 };
 
 }  // namespace tpu_raiden::transport::lib

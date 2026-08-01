@@ -267,6 +267,7 @@ void RawBufferTransport::ClosePooledConnections() {
 }
 
 absl::Status RawBufferTransport::ProcessPeerRequest(int client_fd) {
+  // TODO(swasthi): Deserialize header using ChunkHeaderSerializer::Deserialize.
   ChunkHeader header = {};
   RETURN_IF_ERROR(ReadExact(client_fd, &header, sizeof(header)));
 
@@ -492,6 +493,8 @@ absl::Status RawBufferTransport::PullBuffer(
       .local_id = static_cast<uint32_t>(src_shard_idx),
       .count_or_size = static_cast<uint32_t>(size_bytes),
   };
+  // TODO(swasthi): Serialize header using
+  // ChunkHeaderSerializer::Serialize(header).
   RETURN_IF_ERROR(WriteExact(fd, &header, sizeof(header)));
 
   uint8_t* dest_ptr = raw_delegate_->GetHostPointer(buffer_id, dst_shard_idx) +
@@ -559,6 +562,8 @@ absl::Status RawBufferTransport::PushBuffer(absl::string_view peer,
           << " dst_shard=" << dst_shard_idx
           << " dst_offset=" << dst_offset_bytes << " size=" << size_bytes;
 
+  // TODO(swasthi): Serialize header using
+  // ChunkHeaderSerializer::Serialize(header).
   RETURN_IF_ERROR(WriteExact(fd, &header, sizeof(header)));
   RETURN_IF_ERROR(WriteExact(fd, data_ptr, size_bytes));
 
@@ -667,6 +672,8 @@ absl::Status RawBufferTransport::PushBatch(
   VLOG(1) << "Pushing batch to peer=" << peer << " uuid=" << uuid
           << " batch_size=" << batch_size;
 
+  // TODO(swasthi): Serialize header using
+  // ChunkHeaderSerializer::Serialize(header).
   RETURN_IF_ERROR(WriteExact(fd, &header, sizeof(header)));
 
   std::vector<ChunkMetadata> metadata;
