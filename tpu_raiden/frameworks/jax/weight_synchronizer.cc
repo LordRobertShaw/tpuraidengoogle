@@ -14,10 +14,18 @@
 
 #include "tpu_raiden/frameworks/jax/weight_synchronizer.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <exception>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 
+#include "absl/status/status.h"
+#include "absl/status/statusor.h"
+#include "xla/tsl/platform/errors.h"
+#include "tpu_raiden/core/raw_transfer_core.h"
 #include "tpu_raiden/weight_sync/weight_synchronizer_base.h"
 
 namespace tpu_raiden {
@@ -53,11 +61,24 @@ WeightSynchronizer::WeightSynchronizer(UnpackedWeights&& weights,
                                        bool unsafe_skip_buffer_lock,
                                        std::optional<int> listener_port,
                                        std::optional<std::string> bind_ip)
-    : jax_arrays_(std::move(weights.jax_arrays)) {
+    : jax_arrays_(std::move(weights.jax_arrays)),
+      unsafe_skip_buffer_lock_(unsafe_skip_buffer_lock) {
   impl_ = std::make_unique<weight_sync::WeightSynchronizerBase>(
       weights.layer_buffers, local_port,
       /*external_host_ptrs=*/std::nullopt, unsafe_skip_buffer_lock, parallelism,
       listener_port, bind_ip);
+}
+
+absl::Status WeightSynchronizer::UpdateWeights(nanobind::list jax_arrays) {
+  try {
+    auto layer_buffers =
+        tpu_raiden::jax::UnpackJaxArrays(jax_arrays, unsafe_skip_buffer_lock_);
+    TF_RETURN_IF_ERROR(impl_->UpdateWeights(layer_buffers));
+    jax_arrays_ = std::move(jax_arrays);
+    return absl::OkStatus();
+  } catch (const std::exception& e) {
+    return absl::InternalError(e.what());
+  }
 }
 
 #endif  // WITHOUT_PYTHON
