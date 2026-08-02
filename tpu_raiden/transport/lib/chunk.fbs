@@ -1,0 +1,41 @@
+namespace tpu_raiden.transport.lib.flatbuf;
+
+// Do not change.
+enum Constant:uint16 {
+  MAGIC = 0x7264,  // 'rd' in big-endian order
+}
+
+struct ChunkHeader {
+  // Two fixed fields. Do not change.
+  magic:uint16;
+  ver:uint16;
+
+  // The following fields can change.
+  // When they do, the `ver` field must be incremented in the new serializer.
+  op:uint8;
+  flags:uint8;
+  buffer_id:uint16;
+  reserved:uint16;
+  padding:uint16;
+  remote_id:uint32;
+  local_id:uint32;
+  count_or_size:uint32;
+  uuid:uint64;
+
+  // Paddings to keep the header size always 64 bytes.
+  padding0:uint64;
+  padding1:uint64;
+  padding2:uint64;
+  padding3:uint64;
+}
+
+struct ChunkMetadata {
+  layer_idx:uint32;
+  dst_shard_idx:uint32;
+  dst_offset_bytes:uint32;
+  size_bytes:uint32;
+
+  // Paddings to keep the metadata size always 32 bytes.
+  padding0:uint64;
+  padding1:uint64;
+}
